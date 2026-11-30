@@ -7,26 +7,28 @@ namespace janshikayat.Models
         // [Required] is what rejects a missing field: the implicit check on non-nullable strings accepts the "" default
         [Required]
         public string Applicant_Name { get; set; } = string.Empty;
-        [Required]
-        public string Father_Husband_Name { get; set; } = string.Empty;
+        // Optional: null when not entered
+        public string? Father_Husband_Name { get; set; }
         // Both mobile numbers are optional on the form: nullable so model validation does not reject an empty value
         public string? Mobile_Number { get; set; }
         public string? Mobile_Number2 { get; set; }
         [Required]
         public string Address { get; set; } = string.Empty;
-        [Required]
-        public string Pin_Code { get; set; } = string.Empty;
+        // Optional; 6 digits when entered
+        [RegularExpression("^[1-9][0-9]{5}$", ErrorMessage = "कृपया सही 6 अंकों का पिन कोड दर्ज करें।")]
+        public string? Pin_Code { get; set; }
         public string? Email_Id { get; set; }
         public DateTime? Application_Date { get; set; }
         // Optional: null (not 0) when not selected
         public long? Village { get; set; }
         public int? Panchayat { get; set; }
-        public int Block { get; set; }
+        // Block, SubDivision and Thana are optional: null (not 0) when not selected
+        public int? Block { get; set; }
         public int District { get; set; }
         // SubDivisions.Sd_Code2
-        public long SubDivision { get; set; }
+        public long? SubDivision { get; set; }
         // mst_thana.PS_Code
-        public long Thana { get; set; }
+        public long? Thana { get; set; }
         // R = Rural, U = Urban; optional
         [RegularExpression("^(R|U)$", ErrorMessage = "Invalid area type.")]
         public string? AreaType { get; set; }
@@ -54,12 +56,6 @@ namespace janshikayat.Models
                 yield return new ValidationResult("आवेदन प्राप्ति की तिथि आज की तिथि के बाद की नहीं हो सकती।", new[] { nameof(Application_Date) });
             if (District <= 0)
                 yield return new ValidationResult("कृपया जिला का चयन करें।", new[] { nameof(District) });
-            if (SubDivision <= 0)
-                yield return new ValidationResult("कृपया अनुमंडल का चयन करें।", new[] { nameof(SubDivision) });
-            if (Block <= 0)
-                yield return new ValidationResult("कृपया अंचल का चयन करें।", new[] { nameof(Block) });
-            if (Thana <= 0)
-                yield return new ValidationResult("कृपया थाना का चयन करें।", new[] { nameof(Thana) });
             if (AreaType == "U" && string.IsNullOrWhiteSpace(Mohalla))
                 yield return new ValidationResult("कृपया मोहल्ला का नाम दर्ज करें।", new[] { nameof(Mohalla) });
         }

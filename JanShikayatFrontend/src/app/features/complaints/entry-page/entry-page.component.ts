@@ -24,15 +24,12 @@ const notFutureDate: ValidatorFn = (control) =>
 /** Fields checked before the entry can be saved as a draft (mobile number is optional, but must be valid when entered). */
 const REQUIRED_FIELDS = [
   'applicantName',
-  'guardianName',
+  'guardianName', // optional, but checked when entered
   'mobileNumber',
   'address',
-  'pinCode',
+  'pinCode', // optional, but checked when entered
   'applicationDate',
   'district',
-  'subDivision',
-  'block',
-  'thana',
   'mohalla',
   'applicationSource'
 ];
@@ -130,18 +127,20 @@ export class EntryPageComponent implements OnInit, OnDestroy {
   form = this.fb.group({
     // ── Fields from image (Complainant info) ──
     applicantName: ['', [Validators.required, Validators.minLength(2)]],
-    guardianName: ['', [Validators.required, Validators.minLength(2)]],
+    // Optional; validated only when entered
+    guardianName: ['', [Validators.minLength(2)]],
     // Optional; validated only when entered
     mobileNumber: ['', [Validators.pattern(/^[6-9][0-9]{9}$/)]],
     address: ['', [Validators.required, Validators.minLength(5)]],
-    pinCode: ['', [Validators.required, Validators.pattern(/^[1-9][0-9]{5}$/)]],
+    pinCode: ['', [Validators.pattern(/^[1-9][0-9]{5}$/)]], // optional; validated only when entered
     email: ['', [Validators.email]],
     applicationDate: [localToday(), [Validators.required, notFutureDate]],
     // Location fields hold the master codes; names are resolved via locationNames()
     district: [null as number | null, Validators.required],
-    subDivision: [null as number | null, Validators.required],
-    block: [null as number | null, Validators.required],
-    thana: [null as number | null, Validators.required],
+    // Optional: अनुमंडल, अंचल (needs अनुमंडल first) and थाना
+    subDivision: [null as number | null],
+    block: [null as number | null],
+    thana: [null as number | null],
     areaType: [null as 'R' | 'U' | null],
     panchayat: [null as number | null], // gram panchayat (Rural) or urban body (Urban)
     village: [null as number | null], // Rural only
@@ -691,19 +690,19 @@ export class EntryPageComponent implements OnInit, OnDestroy {
     this.applicantService
       .saveApplicant({
         applicantName: v.applicantName,
-        fatherHusbandName: v.guardianName,
+        fatherHusbandName: v.guardianName?.trim() || undefined,
         mobileNumber: v.mobileNumber || undefined,
         address: v.address,
-        pinCode: v.pinCode,
+        pinCode: v.pinCode?.trim() || undefined,
         emailId: v.email || undefined,
         applicationDate: v.applicationDate,
         // Optional location fields are left out (saved as NULL) when not selected
         village: v.village || undefined,
         panchayat: v.panchayat || undefined,
-        block: v.block,
-        subDivision: v.subDivision,
+        block: v.block ?? undefined,
+        subDivision: v.subDivision ?? undefined,
         district: v.district,
-        thana: v.thana,
+        thana: v.thana ?? undefined,
         areaType: v.areaType || undefined,
         ward: v.ward || undefined,
         mohalla: v.mohalla?.trim() || undefined,
@@ -805,8 +804,7 @@ export class EntryPageComponent implements OnInit, OnDestroy {
     }
     if (!draft) return;
 
-    // A draft saved by the previous form has no अनुमंडल and could not be finalised
-    if (draft.values?.subDivision == null) {
+    if (draft.values?.district == null) {
       this.clearDraft();
       return;
     }
@@ -830,9 +828,9 @@ export class EntryPageComponent implements OnInit, OnDestroy {
     this.setListsLoading(true);
     forkJoin({
       subDivisions: this.masterService.getSubDivisions(v.district),
-      blocks: this.masterService.getBlocks(v.district, v.subDivision),
+      blocks: v.subDivision != null ? this.masterService.getBlocks(v.district, v.subDivision) : none<BlockMaster>(),
       thanas: this.masterService.getThanas(v.district),
-      panchayats: v.areaType ? this.masterService.getPanchayats(v.district, v.block, v.areaType) : none<Panchayat>(),
+      panchayats: v.areaType && v.block != null ? this.masterService.getPanchayats(v.district, v.block, v.areaType) : none<Panchayat>(),
       wards: hasPanchayat ? this.masterService.getWards(v.district, v.panchayat) : none<Ward>(),
       villages: hasPanchayat && v.areaType === 'R' ? this.masterService.getVillages(v.district, v.block, v.panchayat) : none<Village>()
     }).subscribe({

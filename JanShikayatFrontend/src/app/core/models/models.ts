@@ -99,19 +99,19 @@ export interface Thana {
 // ── Applicant (POST /Applicant/save-janshikayat_applicant-details, multipart/form-data) ──
 export interface SaveApplicantPayload {
   applicantName: string;
-  fatherHusbandName: string;
+  fatherHusbandName?: string; // optional
   mobileNumber?: string;
   mobileNumber2?: string;
   address: string;
-  pinCode: string;
+  pinCode?: string; // optional
   emailId?: string;
   applicationDate: string; // yyyy-MM-dd
   village?: number; // optional; left out (saved as NULL) when not selected
   panchayat?: number; // gram panchayat or urban body; optional
-  block: number;
-  subDivision: number;
+  block?: number; // optional
+  subDivision?: number; // optional
   district: number;
-  thana: number; // mst_thana.PS_Code
+  thana?: number; // mst_thana.PS_Code; optional
   areaType?: string; // R = Rural, U = Urban; optional
   ward?: number; // optional
   mohalla?: string; // required for Urban

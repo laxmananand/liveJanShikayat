@@ -40,19 +40,20 @@ export class ApplicantService {
   saveApplicant(p: SaveApplicantPayload): Observable<SaveApplicantResponse> {
     const fd = new FormData();
     fd.append('Applicant_Name', p.applicantName);
-    fd.append('Father_Husband_Name', p.fatherHusbandName);
+    // Optional fields are left out (saved as NULL) when empty
+    if (p.fatherHusbandName) fd.append('Father_Husband_Name', p.fatherHusbandName);
     if (p.mobileNumber) fd.append('Mobile_Number', p.mobileNumber);
     if (p.mobileNumber2) fd.append('Mobile_Number2', p.mobileNumber2);
     fd.append('Address', p.address);
-    fd.append('Pin_Code', p.pinCode);
+    if (p.pinCode) fd.append('Pin_Code', p.pinCode);
     if (p.emailId) fd.append('Email_Id', p.emailId);
     fd.append('Application_Date', p.applicationDate);
     if (p.village) fd.append('Village', String(p.village));
     if (p.panchayat) fd.append('Panchayat', String(p.panchayat));
-    fd.append('Block', String(p.block));
-    fd.append('SubDivision', String(p.subDivision));
+    if (p.block) fd.append('Block', String(p.block));
+    if (p.subDivision) fd.append('SubDivision', String(p.subDivision));
     fd.append('District', String(p.district));
-    fd.append('Thana', String(p.thana));
+    if (p.thana) fd.append('Thana', String(p.thana));
     if (p.areaType) fd.append('AreaType', p.areaType);
     if (p.ward) fd.append('Ward', String(p.ward));
     if (p.mohalla) fd.append('Mohalla', p.mohalla);

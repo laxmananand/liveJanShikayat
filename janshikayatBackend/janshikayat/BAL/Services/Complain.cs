@@ -530,7 +530,8 @@ namespace janshikayat.BAL.Services
             $"SUM(CASE WHEN {StatusCase} = '{status}' THEN 1 ELSE 0 END) AS {status}";
 
         // Pendency Report: shared FROM / WHERE. An application is forwarded once (UX_Applicant_Forward_ApplicantId),
-        // so f is its forward or NULL; c is its closure or NULL. Village / thana / panchayat may be 0 (not selected).
+        // so f is its forward or NULL; c is its closure or NULL. Block / thana / panchayat may be NULL or 0 (not selected);
+        // the report groups those under code 0, so the filters compare ISNULL(..., 0) to find them again.
         private const string PendencySource =
             @"FROM Tbl_Applicant_Details d
               LEFT JOIN Tbl_Applicant_Forward f ON f.ApplicantId = d.ID
@@ -543,7 +544,7 @@ namespace janshikayat.BAL.Services
               LEFT JOIN mst_thana th ON th.PS_Code = d.Thana
               WHERE d.Is_Active = 1
                 AND (@District IS NULL OR d.District = @District)
-                AND (@Block IS NULL OR d.Block = @Block)
+                AND (@Block IS NULL OR ISNULL(d.Block, 0) = @Block)
                 AND (@Thana IS NULL OR ISNULL(d.Thana, 0) = @Thana)
                 AND (@Panchayat IS NULL OR ISNULL(d.Panchayat, 0) = @Panchayat)
                 AND (@FromDate IS NULL OR d.Application_Date >= @FromDate)
