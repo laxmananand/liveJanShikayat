@@ -364,3 +364,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Desktop one-screen fold: compact tracking strip under the hero */
+@media (min-width: 992px) {
+  /* Fills the space left under the hero and centres the card in it: equal gap above and below */
+  :host {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 auto;
+    background: #ffffff; /* the spare space around the card must match the section, not the grey page */
+  }
+
+  .tracking-section {
+    padding: clamp(16px, 3vh, 36px) 0;
+  }
+
+  .tracking-card {
+    padding: clamp(14px, 2.5vh, 30px) 48px;
+    gap: 48px;
+  }
+
+  .tracking-copy h2 {
+    font-size: clamp(1.6rem, min(2.4vw, 4vh), 2.3rem);
+    margin: clamp(4px, 0.8vh, 10px) 0 clamp(4px, 0.8vh, 10px);
+  }
+
+  .tracking-copy p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .tracking-form-wrap {
+    padding: 0;
+  }
+}

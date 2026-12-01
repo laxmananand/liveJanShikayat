@@ -13,8 +13,11 @@ import { WatermarkComponent } from '../../../shared/watermark/watermark.componen
     WatermarkComponent
   ],
   template: `
-    <app-hero></app-hero>
-    <app-tracking></app-tracking>
+    <!-- Hero + tracking share the first screen on desktop; footer stays below the fold -->
+    <div class="landing-fold">
+      <app-hero></app-hero>
+      <app-tracking></app-tracking>
+    </div>
 
     <!-- Bihar Govt identity watermark: pinned to the viewport so it stays put while scrolling -->
     <div class="landing-watermark" aria-hidden="true">
@@ -22,6 +25,16 @@ import { WatermarkComponent } from '../../../shared/watermark/watermark.componen
     </div>
   `,
   styles: `
+    /* Desktop: hero + tracking fill exactly one viewport below the 100px header */
+    @media (min-width: 992px) {
+      .landing-fold {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 100px);
+        background: #ffffff;
+      }
+    }
+
     /* Above the sections (they paint opaque backgrounds) but below the sticky header; click-through */
     .landing-watermark {
       position: fixed;
