@@ -49,9 +49,9 @@ import { WatermarkComponent } from '../../../shared/watermark/watermark.componen
 
     app-watermark {
       --wm-size: min(640px, calc(100vh - 140px), 130vw); /* 130vw keeps the width inside narrow phones */
-      --wm-opacity: 0.95;
-      --wm-image-opacity: 0.55;
-      --wm-face-opacity: 0.75;
+      --wm-opacity: 1;
+      --wm-image-opacity: 0.72;
+      --wm-face-opacity: 0.88;
     }
   `
 })
